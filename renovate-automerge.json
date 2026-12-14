@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared bot-PR automerge policy for bakerboy448/* and baker-scripts/*: patch and minor updates automerge once CI passes, after a 3-day release-age hold. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win.",
+  "description": "Shared bot-PR automerge policy for bakerboy448/*, baker-scripts/*, and turnberry-manor/*: minor, patch, digest, and lock-file updates automerge once CI passes, at any time of day. Minor and patch wait 3 days after release so a bad release surfaces first. Majors never automerge from this preset. A digest has no release timestamp, so its age check is optional (timestamp-optional); under the default the check stays pending forever. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win.",
   "platformAutomerge": true,
   "ignoreTests": false,
   "packageRules": [
@@ -11,6 +11,16 @@
         "patch"
       ],
       "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Digest updates (a moved image or Action tag) and lock-file maintenance: automerge when CI is green. Digests carry no release timestamp, so the release-age check is optional.",
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest",
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
       "automerge": true
     }
   ]
