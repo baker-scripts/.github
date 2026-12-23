@@ -1,27 +1,61 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared bot-PR automerge policy for bakerboy448/*, baker-scripts/*, and turnberry-manor/*: minor, patch, digest, and lock-file updates automerge once CI passes, at any time of day. Minor and patch wait 3 days after release so a bad release surfaces first. Majors never automerge from this preset. A digest has no release timestamp, so its age check is optional (timestamp-optional); under the default the check stays pending forever. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win.",
+  "description": "Shared bot-PR policy for bakerboy448/*, baker-scripts/*, and turnberry-manor/*, and the only place for these rules. Minor, patch, digest, lock-file, and major GitHub Actions updates automerge once CI passes, at any time of day. Every other major opens a PR with the review-required label: the renovate-major-review timer posts a verdict from the release notes, and a session asks the operator the same day. Database servers get no major proposals. An update with a release date waits 3 days so a bad release surfaces first. An update with no release date does not wait (timestamp-optional), because under the default its age check stays pending forever. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win, so a repo keeps only rules that name a package and a reason. These rules also decide security updates: no config sets automerge in vulnerabilityAlerts, because Renovate forces those values over every rule and a security major would then merge without asking.",
   "platformAutomerge": true,
   "ignoreTests": false,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
   "packageRules": [
     {
-      "description": "Patch and minor updates: automerge when CI is green, held 3 days so a bad release surfaces first",
+      "description": "Minor, patch, digest, and lock-file updates: automerge when CI is green",
       "matchUpdateTypes": [
         "minor",
-        "patch"
-      ],
-      "minimumReleaseAge": "3 days",
-      "automerge": true
-    },
-    {
-      "description": "Digest updates (a moved image or Action tag) and lock-file maintenance: automerge when CI is green. Digests carry no release timestamp, so the release-age check is optional.",
-      "matchUpdateTypes": [
+        "patch",
         "digest",
         "pinDigest",
         "lockFileMaintenance"
       ],
-      "minimumReleaseAgeBehaviour": "timestamp-optional",
       "automerge": true
+    },
+    {
+      "description": "Major GitHub Actions updates: automerge when CI is green (operator 2026-12-23)",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": true,
+      "addLabels": [
+        "major"
+      ]
+    },
+    {
+      "description": "Every other major: ask the operator the same day (operator 2026-12-23). The review-required label is what the review timer, the session-start list, and pr-land.sh look for. It excludes GitHub Actions because labels from every matching rule add up.",
+      "matchManagers": [
+        "!github-actions"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "addLabels": [
+        "major",
+        "review-required"
+      ]
+    },
+    {
+      "description": "Database servers: no major proposals, minor and patch only (operator 2026-11-25). A major needs a data migration first, so it cannot land as a tag bump.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/(^|\\/)(postgres|pgvector|timescaledb|timescaledb-ha|postgis|mariadb|mysql|mongo)$/"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
