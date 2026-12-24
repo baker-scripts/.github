@@ -37,4 +37,4 @@ A push to `main` that passes pre-commit publishes a calendar-version release thr
 
 ## Development
 
-Run `pre-commit install` once per clone. Run every hook with `pre-commit run --all-files --hook-stage pre-push`.
+Run `pre-commit install` once per clone. Run the default hooks with `pre-commit run --all-files`, and the pre-push hook with `pre-commit run --all-files --hook-stage pre-push`.
