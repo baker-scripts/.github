@@ -1,6 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared bot-PR policy for bakerboy448/*, baker-scripts/*, and turnberry-manor/*, and the only place for these rules. Minor, patch, digest, lock-file, and major GitHub Actions updates automerge once CI passes, at any time of day. Every other major opens a PR with the review-required label: the renovate-major-review timer posts a verdict from the release notes, and a session asks the operator the same day. Database servers get no major proposals. An update with a release date waits 3 days so a bad release surfaces first. An update with no release date does not wait (timestamp-optional), because under the default its age check stays pending forever. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win, so a repo keeps only rules that name a package and a reason. These rules also decide security updates: no config sets automerge in vulnerabilityAlerts, because Renovate forces those values over every rule and a security major would then merge without asking.",
+  "description": "Shared bot-PR policy for bakerboy448/*, baker-scripts/*, and turnberry-manor/*, and the only place for these rules. Minor, patch, digest, lock-file, and major GitHub Actions updates automerge once CI passes, at any time of day. Every other major opens a PR with the review-required label: the renovate-major-review timer posts a verdict from the release notes, and a session asks the operator the same day. Database servers get no major proposals. Lockfiles are refreshed weekly. Security updates do not wait for the release-age hold. An update with a release date waits 3 days so a bad release surfaces first. An update with no release date does not wait (timestamp-optional), because under the default its age check stays pending forever. Public repos use GitHub auto-merge gated on required status checks. Private repos on GitHub Free set platformAutomerge to false, so Renovate merges only when every status check on the branch is green and never when a branch has zero checks. Rules in a repo's own config come after this preset and win, so a repo keeps only rules that name a package and a reason. These rules also decide security updates: no config sets automerge in vulnerabilityAlerts, because Renovate forces those values over every rule and a security major would then merge without asking.",
+  "extends": [
+    ":enableVulnerabilityAlerts",
+    ":maintainLockFilesWeekly"
+  ],
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null
+  },
   "platformAutomerge": true,
   "ignoreTests": false,
   "minimumReleaseAge": "3 days",
